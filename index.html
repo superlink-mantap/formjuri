@@ -49,6 +49,7 @@ small,.mut{color:var(--mut)}
 .tot{flex:1;line-height:1.1}.tot small{font-size:11.5px}.tot b{display:block;font-size:30px;color:var(--b)}
 .bar .btn{padding:14px 22px;font-size:15px}
 /* admin */
+.simpanSemua{position:sticky;bottom:10px;width:100%;margin-top:12px;padding:14px;box-shadow:0 6px 18px #1e3a8a40}
 .rk{display:flex;gap:11px;align-items:center;padding:11px 0;border-top:1px solid #edf2fb}.rk:first-of-type{border-top:0}
 .rn{width:34px;height:34px;border-radius:10px;background:var(--bl);color:var(--b);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .rk:nth-of-type(1) .rn{background:var(--b);color:#fff}
@@ -101,6 +102,10 @@ small,.mut{color:var(--mut)}
       <button id="tSUPPORTER" onclick="setKat('SUPPORTER')">📣 Supporter</button>
     </div>
     <div id="vJuri">
+      <div class="seg" id="segLagu">
+        <button id="lWAJIB" onclick="setLagu('WAJIB')">Lagu Wajib</button>
+        <button id="lPILIHAN" onclick="setLagu('PILIHAN')">Lagu Pilihan</button>
+      </div>
       <div class="card"><div class="chips" id="chips"></div><div class="prog"><i id="pg"></i></div><small id="pgt"></small></div>
       <div class="card" id="form"></div>
     </div>
@@ -127,11 +132,11 @@ small,.mut{color:var(--mut)}
 </div>
 
 <script>
-let S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
+let S={token:null,user:null,kr:null,kat:'IDOL',lagu:'WAJIB',mine:{},list:[],cur:null,view:'rekap'};
 const $=id=>document.getElementById(id);
 // Jika file ini di-hosting di GitHub, isi dengan URL web app Apps Script (berakhiran /exec).
 // Jika dibuka langsung dari Apps Script, biarkan kosong.
-const API_URL='https://script.google.com/macros/s/AKfycbzWwJarGOlsbGrOlZlYfHfbNWdUwrZVxwVN7chtkYZIdh6nlU_W50ASBHxBJruMU8fv/exec';
+const API_URL='';
 const run=(fn,...a)=>{
   if(typeof google!=='undefined'&&google.script&&google.script.run)
     return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
@@ -173,7 +178,7 @@ async function doLogin(){
 async function doLogout(msg){
   clear();
   try{if(S.token)await run('logout',S.token)}catch(e){}
-  S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
+  S={token:null,user:null,kr:null,kat:'IDOL',lagu:'WAJIB',mine:{},list:[],cur:null,view:'rekap'};
   ['vRekap','vUsers','vPeserta','vSetelan'].forEach(x=>$(x).classList.add('hide'));
   $('vJuri').classList.remove('hide');$('bar').classList.remove('hide');
   $('vApp').classList.add('hide');$('vLogin').classList.remove('hide');
@@ -212,12 +217,22 @@ async function restore(){
 /* ---- kategori ---- */
 function setKat(k){
   S.kat=k;['IDOL','SUPPORTER'].forEach(x=>$('t'+x).classList.toggle('on',x===k));
-  if(isAdmin()) return loadAdmin(); else loadJuri();
+  if(isAdmin()) return loadAdmin();
+  $('segLagu').classList.toggle('hide',k!=='IDOL');
+  loadJuri();
+}
+const kunci=()=>S.kat==='IDOL'?'IDOL_'+S.lagu:'SUPPORTER';
+const namaLagu=()=>S.kat==='IDOL'?(S.lagu==='WAJIB'?'Lagu Wajib':'Lagu Pilihan'):'';
+function setLagu(l){
+  S.lagu=l;
+  const c=S.cache&&S.cache.IDOL;
+  if(c)apply(c);else loadJuri();
 }
 /* ---- JURI ---- */
-function apply(r){S.mine=r.mine;S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;drawChips();drawForm(true)}
+function apply(r){S.mine=r.mine[kunci()];S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;drawChips();drawForm(true)}
 async function loadJuri(){
   const k=S.kat,c=S.cache&&S.cache[k];
+  ['WAJIB','PILIHAN'].forEach(x=>$('l'+x).classList.toggle('on',x===S.lagu));
   if(c){ // tampil instan dari cache, segarkan di latar belakang
     apply(c);
     run('getPeserta',S.token,k).then(r=>{
@@ -226,10 +241,16 @@ async function loadJuri(){
     }).catch(()=>{});
     return;
   }
+  S.cur=null;S.list=[];S.mine={};$('chips').innerHTML='';$('pg').style.width='0';$('pgt').textContent='';$('tot').textContent='0.00';
   $('form').innerHTML='<div class="empty">Memuat peserta…</div>';
   try{const r=await run('getPeserta',S.token,k);S.cache[k]=r;if(S.kat===k)apply(r)}catch(e){fail(e)}
 }
 function drawChips(){
+  ['WAJIB','PILIHAN'].forEach(x=>{
+    $('l'+x).classList.toggle('on',x===S.lagu);
+    const c=S.cache&&S.cache.IDOL;
+    $('l'+x).textContent='Lagu '+(x==='WAJIB'?'Wajib':'Pilihan')+(c&&c.peserta.length?` (${c.peserta.filter(p=>c.mine['IDOL_'+x][p]).length}/${c.peserta.length})`:'');
+  });
   $('chips').innerHTML=S.list.length?S.list.map(p=>`<button class="chip ${p===S.cur?'on':''} ${S.mine[p]?'done':''}" data-p="${esc(p)}">${esc(p)}</button>`).join(''):'<div class="empty">Belum ada peserta</div>';
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.cur=b.dataset.p;drawChips();drawForm(true)});
   const n=S.list.filter(p=>S.mine[p]).length;
@@ -238,7 +259,7 @@ function drawChips(){
 function drawForm(focus){
   const a=S.kr[S.kat].aspek,old=S.mine[S.cur];
   if(!S.cur){$('form').innerHTML='<div class="empty">Pilih peserta</div>';hit();return}
-  $('form').innerHTML=`<div class="hd"><b style="font-size:17px">${esc(S.cur)}</b>${old?'<span class="tag" style="background:#dcfce7;color:var(--ok)">Sudah dinilai</span>':''}</div>`+
+  $('form').innerHTML=`<div class="hd"><div><b style="font-size:17px">${esc(S.cur)}</b>${namaLagu()?`<br><small>${namaLagu()}</small>`:''}</div>${old?'<span class="tag" style="background:#dcfce7;color:var(--ok)">Sudah dinilai</span>':''}</div>`+
   a.map((x,i)=>`<div class="asp"><div class="t"><b>${x[0]}</b><em>${x[1]}%</em><small>${x[2]}</small></div>
   <input id="a${i}" type="number" inputmode="decimal" min="0" max="100" step="any" enterkeyhint="${i===a.length-1?'done':'next'}" placeholder="0-100" value="${old?old[i]:''}"></div>`).join('');
   a.forEach((x,i)=>{
@@ -264,16 +285,16 @@ function simpan(){
     if(v===''||v<0||v>100){$('a'+i).focus();return toast(`Isi nilai 0-100: ${a[i][0]}`,1)}
     skor.push(Number(v));
   }
-  const p=S.cur,k=S.kat,mine=S.mine,prev=mine[p],total=$('tot').textContent;
-  mine[p]=skor;toast(p+' tersimpan ✓ '+total);
+  const p=S.cur,k=kunci(),label=namaLagu()?' ('+namaLagu()+')':'',mine=S.mine,prev=mine[p],total=$('tot').textContent;
+  mine[p]=skor;toast(p+label+' tersimpan ✓ '+total);
   const i=S.list.indexOf(p);
   S.cur=S.list.slice(i+1).concat(S.list.slice(0,i)).find(x=>!mine[x])||p;
   drawChips();drawForm(true);window.scrollTo({top:0,behavior:'smooth'});
   pend++;
   run('saveScore',S.token,k,p,skor).catch(e=>{
     if(prev)mine[p]=prev;else delete mine[p];
-    fail(new Error('Gagal menyimpan '+p+': '+(e.message||e)));
-    if(S.token&&S.kat===k&&S.mine===mine){S.cur=p;drawChips();drawForm(true)}
+    fail(new Error('Gagal menyimpan '+p+label+': '+(e.message||e)));
+    if(S.token&&kunci()===k&&S.mine===mine){S.cur=p;drawChips();drawForm(true)}
   }).finally(()=>{pend--});
 }
 /* ---- ADMIN ---- */
@@ -289,10 +310,12 @@ async function loadRekap(){
   const box=$('vRekap');box.innerHTML='<div class="empty">Memuat…</div>';
   try{
     const r=await run('getRekap',S.token,S.kat),k=S.kr[S.kat];
+    const idol=S.kat==='IDOL',f=v=>v===null?'–':v.toFixed(2);
     box.innerHTML=`<div class="hd"><b style="font-size:17px">Peringkat ${k.nama}</b><button class="btn ghost sm" onclick="loadRekap()">↻</button></div>
-    <small>Rata-rata nilai semua juri. Seri: ${k.tieBreak.map(i=>k.aspek[i][0]).join(' → ')}</small><div style="margin-top:6px">`+
+    <small>${idol?'Nilai akhir = (rata-rata Lagu Wajib + rata-rata Lagu Pilihan) ÷ 2. Angka per juri: Wajib / Pilihan.':'Rata-rata nilai semua juri.'} Seri: ${k.tieBreak.map(i=>k.aspek[i][0]).join(' → ')}</small><div style="margin-top:6px">`+
     (r.hasil.length?r.hasil.map(h=>`<div class="rk"><div class="rn">${h.rank}</div><div class="in"><b>${esc(h.nama)}</b>
-    <div class="jc">${r.juriList.map(j=>`<span>${esc(j)}: ${h.juri[j]!==undefined?h.juri[j].toFixed(2):'–'}</span>`).join('')}</div></div>
+    ${idol?`<small>Wajib ${f(h.lagu[0])} · Pilihan ${f(h.lagu[1])}</small>`:''}
+    <div class="jc">${r.juriList.map(j=>`<span>${esc(j)}: ${h.juri[j].map(f).join(' / ')}</span>`).join('')}${h.lengkap?'':'<span style="background:#fef3c7;color:#92400e">belum lengkap</span>'}</div></div>
     <div class="sc">${h.rata.toFixed(2)}</div></div>`).join(''):'<div class="empty">Belum ada peserta</div>')+'</div>';
   }catch(e){fail(e)}
 }
@@ -301,21 +324,26 @@ async function loadUsers(){
   const box=$('vUsers');box.innerHTML='<div class="empty">Memuat…</div>';
   try{
     const us=await run('getUsers',S.token);
-    box.innerHTML='<b style="font-size:17px">Pengguna</b><br><small>Ubah nama, username, atau password. Kosongkan password jika tidak ingin diganti.</small>'+
-    us.map(u=>`<div class="ucard" data-u="${esc(u.username)}"><span class="tag">${esc(u.role)}</span>
+    box.innerHTML='<b style="font-size:17px">Pengguna</b><br><small>Ubah data yang perlu, lalu tekan satu tombol simpan di bawah. Kosongkan password jika tidak ingin diganti.</small>'+
+    us.map(u=>`<div class="ucard" data-u="${esc(u.username)}" data-n="${esc(u.nama)}"><span class="tag">${esc(u.role)}</span>
     <label>Nama</label><input class="f-n" value="${esc(u.nama)}">
     <label>Username</label><input class="f-u" value="${esc(u.username)}" autocapitalize="none" autocomplete="off">
-    <label>Password baru</label><div class="pw"><input class="f-p" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">${EYE}</div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="saveUser(this)">Simpan perubahan</button></div>`).join('');
+    <label>Password baru</label><div class="pw"><input class="f-p" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">${EYE}</div></div>`).join('')+
+    '<button class="btn simpanSemua" onclick="saveUsers()">Simpan semua perubahan</button>';
   }catch(e){fail(e)}
 }
-async function saveUser(btn){
-  const c=btn.closest('.ucard'),old=c.dataset.u,n=c.querySelector('.f-n').value,u=c.querySelector('.f-u').value,p=c.querySelector('.f-p').value;
+async function saveUsers(){
+  const daftar=[...document.querySelectorAll('.ucard')].map(c=>({
+    lama:c.dataset.u,namaLama:c.dataset.n,
+    username:c.querySelector('.f-u').value.trim(),nama:c.querySelector('.f-n').value.trim(),password:c.querySelector('.f-p').value.trim()
+  })).filter(x=>x.username!==x.lama||x.nama!==x.namaLama||x.password);
+  if(!daftar.length)return toast('Tidak ada perubahan',1);
   overlay(true,'Menyimpan…');
   try{
-    await run('updateUser',S.token,old,u,n,p);
-    if(S.user&&old===S.user.username){S.user.nama=n.trim();$('who').textContent=n.trim()}
-    toast('Pengguna disimpan ✓');loadUsers();
+    await run('simpanUsers',S.token,daftar);
+    const saya=daftar.find(x=>S.user&&x.lama===S.user.username);
+    if(saya){S.user.nama=saya.nama;$('who').textContent=saya.nama}
+    toast(daftar.length+' pengguna disimpan ✓');loadUsers();
   }catch(e){fail(e)}finally{overlay(false)}
 }
 async function loadPeserta(){
@@ -357,6 +385,8 @@ async function savePw(){
   catch(e){$('pwerr').textContent=e.message}
   finally{overlay(false)}
 }
+if(!load())run('ping').catch(()=>{}); // bangunkan server selagi pengguna mengetik
+setInterval(()=>{if(S.token)run('ping').catch(()=>{})},240000);
 restore();
 </script>
 </body>
