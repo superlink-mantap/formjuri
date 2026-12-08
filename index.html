@@ -70,6 +70,7 @@ small,.mut{color:var(--mut)}
 @keyframes r{to{transform:rotate(360deg)}}
 #load{position:fixed;inset:0;background:#ffffffb8;z-index:25;display:flex;align-items:center;justify-content:center}
 #load div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:22px 30px;text-align:center;font-weight:600;box-shadow:0 10px 30px #1e3a8a1f}
+.ucard{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
 .empty{text-align:center;color:var(--mut);padding:16px 0;font-size:14px}
 </style>
 </head>
@@ -106,6 +107,7 @@ small,.mut{color:var(--mut)}
     <div id="vRekap" class="card hide"></div>
     <div id="vUsers" class="card hide"></div>
     <div id="vPeserta" class="card hide"></div>
+    <div id="vSetelan" class="card hide"></div>
   </div>
   <div class="bar" id="bar"><div>
     <div class="tot"><small>Nilai akhir (maks 100)</small><b id="tot">0.00</b></div>
@@ -129,7 +131,7 @@ let S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'re
 const $=id=>document.getElementById(id);
 // Jika file ini di-hosting di GitHub, isi dengan URL web app Apps Script (berakhiran /exec).
 // Jika dibuka langsung dari Apps Script, biarkan kosong.
-const API_URL='https://script.google.com/macros/s/AKfycbyG_KdCuFMYnlwaSI6jdu76oRTZ-OeRKGI3pivmOYJQScb9v5aejZYbidntqSlVvklA/exec';
+const API_URL='';
 const run=(fn,...a)=>{
   if(typeof google!=='undefined'&&google.script&&google.script.run)
     return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
@@ -148,29 +150,63 @@ function fail(e){const m=e.message||String(e);toast(m,1);if(/Sesi berakhir/.test
 $('u').addEventListener('keydown',e=>e.key==='Enter'&&$('p').focus());
 $('p').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
 
+function enter(r){
+    S.token=r.token;S.user=r.user;S.kr=r.kriteria;S.idle=(r.idle||30)*60000;S.cache={};
+    $('vLogin').classList.add('hide');$('vApp').classList.remove('hide');
+    $('who').textContent=r.user.nama;$('role').textContent=isAdmin()?'Admin / Panitia':'Juri';
+    if(isAdmin()){
+      $('menuAdmin').classList.remove('hide');
+      $('menuAdmin').innerHTML=[['rekap','🏆 Rekap'],['users','👥 Pengguna'],['peserta','🎭 Peserta'],['setelan','⚙️ Setelan']].map(x=>`<button id="m_${x[0]}" onclick="setView('${x[0]}')">${x[1]}</button>`).join('');
+      $('vJuri').classList.add('hide');$('bar').classList.add('hide');
+      setView('rekap');
+    }else{$('menuAdmin').classList.add('hide');S.cache={};if(r.awal)S.cache.IDOL=r.awal;setKat('IDOL')}
+}
 async function doLogin(){
   $('lerr').textContent='';busy('bLogin',true,'Masuk…');
   try{
     const r=await run('login',$('u').value,$('p').value);
     if(!r.ok){$('lerr').textContent=r.msg;return}
-    S.token=r.token;S.user=r.user;S.kr=r.kriteria;$('p').value='';
-    $('vLogin').classList.add('hide');$('vApp').classList.remove('hide');
-    $('who').textContent=r.user.nama;$('role').textContent=isAdmin()?'Admin / Panitia':'Juri';
-    if(isAdmin()){
-      $('menuAdmin').classList.remove('hide');
-      $('menuAdmin').innerHTML=[['rekap','🏆 Rekap'],['users','👥 Pengguna'],['peserta','🎭 Peserta']].map(x=>`<button id="m_${x[0]}" onclick="setView('${x[0]}')">${x[1]}</button>`).join('');
-      $('vJuri').classList.add('hide');$('bar').classList.add('hide');
-      setView('rekap');
-    }else{$('menuAdmin').classList.add('hide');setKat('IDOL')}
+    $('p').value='';save(r);enter(r);
   }catch(e){$('lerr').textContent=e.message}
   finally{busy('bLogin',false)}
 }
-async function doLogout(){
-  try{await run('logout',S.token)}catch(e){}
+async function doLogout(msg){
+  clear();
+  try{if(S.token)await run('logout',S.token)}catch(e){}
   S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
-  ['vRekap','vUsers','vPeserta'].forEach(x=>$(x).classList.add('hide'));
+  ['vRekap','vUsers','vPeserta','vSetelan'].forEach(x=>$(x).classList.add('hide'));
   $('vJuri').classList.remove('hide');$('bar').classList.remove('hide');
   $('vApp').classList.add('hide');$('vLogin').classList.remove('hide');
+  if(typeof msg==='string')toast(msg,1);
+}
+
+/* ---- sesi tetap setelah refresh + auto-logout bila tidak aktif ---- */
+const K='juri_sesi';
+function save(r){try{localStorage.setItem(K,JSON.stringify({t:r.token,a:Date.now()}))}catch(e){}}
+function clear(){try{localStorage.removeItem(K)}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
+let lastW=0;
+function aktif(){
+  const n=Date.now();if(n-lastW<5000)return;lastW=n;
+  const d=load();if(d&&S.token){d.a=n;try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+}
+['click','keydown','touchstart','scroll','input'].forEach(ev=>document.addEventListener(ev,aktif,{passive:true}));
+setInterval(()=>{
+  if(!S.token)return;
+  const d=load(),last=d?d.a:Date.now();
+  if(Date.now()-last>(S.idle||1800000))doLogout('Anda keluar otomatis karena tidak ada aktivitas');
+},20000);
+async function restore(){
+  const d=load();
+  if(!d||!d.t)return;
+  
+  $('lerr').textContent='';overlay(true,'Memulihkan sesi…');
+  try{
+    const r=await run('sesi',d.t);
+    if(r&&r.ok){enter({token:d.t,user:r.user,kriteria:r.kriteria,idle:r.idle,awal:r.awal});aktif()}
+    else clear();
+  }catch(e){}
+  finally{overlay(false)}
 }
 
 /* ---- kategori ---- */
@@ -179,13 +215,19 @@ function setKat(k){
   if(isAdmin()) return loadAdmin(); else loadJuri();
 }
 /* ---- JURI ---- */
+function apply(r){S.mine=r.mine;S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;drawChips();drawForm(true)}
 async function loadJuri(){
+  const k=S.kat,c=S.cache&&S.cache[k];
+  if(c){ // tampil instan dari cache, segarkan di latar belakang
+    apply(c);
+    run('getPeserta',S.token,k).then(r=>{
+      if(!S.token||JSON.stringify(c.peserta)===JSON.stringify(r.peserta))return;
+      S.cache[k]=r;if(S.kat===k)apply(r);
+    }).catch(()=>{});
+    return;
+  }
   $('form').innerHTML='<div class="empty">Memuat peserta…</div>';
-  try{
-    const r=await run('getPeserta',S.token,S.kat);
-    S.mine=r.mine;S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;
-    drawChips();drawForm(true);
-  }catch(e){fail(e)}
+  try{const r=await run('getPeserta',S.token,k);S.cache[k]=r;if(S.kat===k)apply(r)}catch(e){fail(e)}
 }
 function drawChips(){
   $('chips').innerHTML=S.list.length?S.list.map(p=>`<button class="chip ${p===S.cur?'on':''} ${S.mine[p]?'done':''}" data-p="${esc(p)}">${esc(p)}</button>`).join(''):'<div class="empty">Belum ada peserta</div>';
@@ -212,7 +254,9 @@ function hit(){
   a.forEach((x,i)=>{const e=$('a'+i);if(e)t+=(parseFloat(e.value)||0)*x[1]/100});
   $('tot').textContent=(Math.round(t*100)/100).toFixed(2);
 }
-async function simpan(){
+let pend=0;
+window.addEventListener('beforeunload',e=>{if(pend>0){e.preventDefault();e.returnValue=''}});
+function simpan(){
   const a=S.kr[S.kat].aspek,skor=[];
   if(!S.cur)return;
   for(let i=0;i<a.length;i++){
@@ -220,26 +264,27 @@ async function simpan(){
     if(v===''||v<0||v>100){$('a'+i).focus();return toast(`Isi nilai 0-100: ${a[i][0]}`,1)}
     skor.push(Number(v));
   }
-  busy('bSave',true,'Menyimpan…');overlay(true,'Menyimpan nilai…');
-  try{
-    const r=await run('saveScore',S.token,S.kat,S.cur,skor);
-    S.mine[S.cur]=skor;toast(S.cur+' tersimpan ✓ '+r.total.toFixed(2));
-    const i=S.list.indexOf(S.cur);
-    S.cur=S.list.slice(i+1).concat(S.list.slice(0,i)).find(p=>!S.mine[p])||S.cur; // lompat ke peserta berikutnya yang belum dinilai
-    drawChips();drawForm(true);window.scrollTo({top:0,behavior:'smooth'});
-  }catch(e){fail(e)}
-  finally{busy('bSave',false);overlay(false)}
+  const p=S.cur,k=S.kat,mine=S.mine,prev=mine[p],total=$('tot').textContent;
+  mine[p]=skor;toast(p+' tersimpan ✓ '+total);
+  const i=S.list.indexOf(p);
+  S.cur=S.list.slice(i+1).concat(S.list.slice(0,i)).find(x=>!mine[x])||p;
+  drawChips();drawForm(true);window.scrollTo({top:0,behavior:'smooth'});
+  pend++;
+  run('saveScore',S.token,k,p,skor).catch(e=>{
+    if(prev)mine[p]=prev;else delete mine[p];
+    fail(new Error('Gagal menyimpan '+p+': '+(e.message||e)));
+    if(S.token&&S.kat===k&&S.mine===mine){S.cur=p;drawChips();drawForm(true)}
+  }).finally(()=>{pend--});
 }
-
 /* ---- ADMIN ---- */
 function setView(v){
   S.view=v;
-  ['rekap','users','peserta'].forEach(x=>{$('m_'+x).classList.toggle('on',x===v);$('v'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hide',x!==v)});
-  $('segKat').classList.toggle('hide',v==='users');
+  ['rekap','users','peserta','setelan'].forEach(x=>{$('m_'+x).classList.toggle('on',x===v);$('v'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hide',x!==v)});
+  $('segKat').classList.toggle('hide',v==='users'||v==='setelan');
   $('tIDOL').classList.toggle('on',S.kat==='IDOL');$('tSUPPORTER').classList.toggle('on',S.kat==='SUPPORTER');
   loadAdmin();
 }
-function loadAdmin(){S.view==='rekap'?loadRekap():S.view==='users'?loadUsers():loadPeserta()}
+function loadAdmin(){S.view==='rekap'?loadRekap():S.view==='users'?loadUsers():S.view==='setelan'?loadSetelan():loadPeserta()}
 async function loadRekap(){
   const box=$('vRekap');box.innerHTML='<div class="empty">Memuat…</div>';
   try{
@@ -251,18 +296,27 @@ async function loadRekap(){
     <div class="sc">${h.rata.toFixed(2)}</div></div>`).join(''):'<div class="empty">Belum ada peserta</div>')+'</div>';
   }catch(e){fail(e)}
 }
+const EYE='<button type="button" tabindex="-1" aria-label="Lihat password" onclick="eye(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="sl" x1="3" y1="3" x2="21" y2="21"/></svg></button>';
 async function loadUsers(){
   const box=$('vUsers');box.innerHTML='<div class="empty">Memuat…</div>';
   try{
     const us=await run('getUsers',S.token);
-    box.innerHTML='<b style="font-size:17px">Pengguna</b><br><small>Ubah password di sini, atau langsung di sheet Users.</small><div style="margin-top:6px">'+
-    us.map(u=>`<div class="row"><div class="in"><b>${esc(u.nama)}</b><small>${esc(u.username)} · <span class="tag">${esc(u.role)}</span></small></div>
-    <input id="np_${esc(u.username)}" placeholder="Password baru" style="width:140px">
-    <button class="btn sm" data-u="${esc(u.username)}" onclick="setPw(this.dataset.u)">Ubah</button></div>`).join('')+'</div>';
+    box.innerHTML='<b style="font-size:17px">Pengguna</b><br><small>Ubah nama, username, atau password. Kosongkan password jika tidak ingin diganti.</small>'+
+    us.map(u=>`<div class="ucard" data-u="${esc(u.username)}"><span class="tag">${esc(u.role)}</span>
+    <label>Nama</label><input class="f-n" value="${esc(u.nama)}">
+    <label>Username</label><input class="f-u" value="${esc(u.username)}" autocapitalize="none" autocomplete="off">
+    <label>Password baru</label><div class="pw"><input class="f-p" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">${EYE}</div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveUser(this)">Simpan perubahan</button></div>`).join('');
   }catch(e){fail(e)}
 }
-async function setPw(u){
-  try{await run('setPassword',S.token,u,$('np_'+u).value);$('np_'+u).value='';toast('Password '+u+' diubah ✓')}catch(e){fail(e)}
+async function saveUser(btn){
+  const c=btn.closest('.ucard'),old=c.dataset.u,n=c.querySelector('.f-n').value,u=c.querySelector('.f-u').value,p=c.querySelector('.f-p').value;
+  overlay(true,'Menyimpan…');
+  try{
+    await run('updateUser',S.token,old,u,n,p);
+    if(S.user&&old===S.user.username){S.user.nama=n.trim();$('who').textContent=n.trim()}
+    toast('Pengguna disimpan ✓');loadUsers();
+  }catch(e){fail(e)}finally{overlay(false)}
 }
 async function loadPeserta(){
   const box=$('vPeserta');box.innerHTML='<div class="empty">Memuat…</div>';
@@ -278,6 +332,22 @@ async function addP(){try{await run('addPeserta',S.token,S.kat,$('newP').value);
 async function delP(n){if(!confirm('Hapus "'+n+'"? Nilai yang sudah masuk tetap ada di sheet Nilai.'))return;
   try{await run('delPeserta',S.token,S.kat,n);toast('Dihapus');loadPeserta()}catch(e){fail(e)}}
 
+async function loadSetelan(){
+  const box=$('vSetelan');box.innerHTML='<div class="empty">Memuat…</div>';
+  try{
+    const p=await run('getPengaturan',S.token);
+    box.innerHTML=`<b style="font-size:17px">Setelan</b>
+    <label>Keluar otomatis jika tidak ada aktivitas (menit)</label>
+    <div class="row f"><input id="idleM" type="number" inputmode="numeric" min="1" max="360" value="${p.idle}" style="width:110px;text-align:center;font-weight:700"><button class="btn" onclick="saveIdle()">Simpan</button></div>
+    <small>Antara 1–360 menit. Berlaku di server segera; juri yang sedang login mengikuti nilai baru paling lambat setelah login/refresh berikutnya. Bisa juga diubah di sheet <b>Pengaturan</b> (berlaku ±10 menit).</small>`;
+  }catch(e){fail(e)}
+}
+async function saveIdle(){
+  overlay(true,'Menyimpan…');
+  try{const r=await run('setIdle',S.token,$('idleM').value);S.idle=r.idle*60000;toast('Batas tidak aktif: '+r.idle+' menit ✓')}
+  catch(e){fail(e)}finally{overlay(false)}
+}
+
 /* ---- password saya ---- */
 function openPw(){$('pw0').value='';$('pw1').value='';$('pwerr').textContent='';$('mPw').classList.remove('hide')}
 function closePw(){$('mPw').classList.add('hide')}
@@ -287,6 +357,7 @@ async function savePw(){
   catch(e){$('pwerr').textContent=e.message}
   finally{overlay(false)}
 }
+restore();
 </script>
 </body>
 </html>
