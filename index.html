@@ -18,8 +18,8 @@ input:focus{border-color:var(--b);box-shadow:0 0 0 3px #2563eb22}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:var(--mut)}
 small,.mut{color:var(--mut)}
 /* login */
-#vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,var(--b) 0 42%,#f6f9ff 42%)}
-.lcard{background:#fff;border-radius:18px;padding:28px 24px;width:100%;max-width:370px;box-shadow:0 12px 40px #1e3a8a26}
+#vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f6f9ff}
+.lcard{background:#fff;border-radius:18px;padding:28px 24px;width:100%;max-width:370px;border:1px solid var(--bd);box-shadow:0 10px 30px #1e3a8a14}
 .lcard .lg{font-size:40px;text-align:center}.lcard h1{text-align:center;margin:4px 0 0;font-size:21px}
 .lcard p{text-align:center;margin:2px 0 6px;color:var(--mut);font-size:14px}
 .err{color:var(--err);font-size:13px;min-height:18px;margin:8px 0 6px}
@@ -62,17 +62,26 @@ small,.mut{color:var(--mut)}
 .mbox{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px}.mbox h3{margin:0}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-80px);background:var(--tx);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;transition:.25s;max-width:90%}
 #toast.show{transform:translateX(-50%) translateY(0)}#toast.bad{background:var(--err)}
+.pw{position:relative}.pw input{padding-right:46px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);padding:8px;cursor:pointer;display:flex}
+.pw button.on{color:var(--b)}.pw .sl{display:none}.pw button.on .sl{display:inline}
+.sp{display:inline-block;width:15px;height:15px;border:2.5px solid #ffffff88;border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:8px}
+.sp.bl{width:34px;height:34px;border:4px solid #dbe4f3;border-top-color:var(--b);margin:0 0 10px}
+@keyframes r{to{transform:rotate(360deg)}}
+#load{position:fixed;inset:0;background:#ffffffb8;z-index:25;display:flex;align-items:center;justify-content:center}
+#load div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:22px 30px;text-align:center;font-weight:600;box-shadow:0 10px 30px #1e3a8a1f}
 .empty{text-align:center;color:var(--mut);padding:16px 0;font-size:14px}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<div id="load" class="hide"><div><span class="sp bl"></span><br><span id="loadt">Memproses…</span></div></div>
 
 <div id="vLogin">
   <div class="lcard">
     <div class="lg">🎤</div><h1>Penilaian Juri</h1><p>Masuk untuk mulai menilai</p>
     <label>Username</label><input id="u" autocapitalize="none" autocomplete="username" placeholder="juri1">
-    <label>Password</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••">
+    <label>Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="••••••"><button type="button" tabindex="-1" aria-label="Lihat password" onclick="eye(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="sl" x1="3" y1="3" x2="21" y2="21"/></svg></button></div>
     <div class="err" id="lerr"></div>
     <button class="btn" id="bLogin" style="width:100%;padding:13px" onclick="doLogin()">Masuk</button>
   </div>
@@ -107,8 +116,8 @@ small,.mut{color:var(--mut)}
 <div class="mod hide" id="mPw" onclick="if(event.target===this)closePw()">
   <div class="mbox">
     <h3>Ganti Password</h3>
-    <label>Password lama</label><input id="pw0" type="password">
-    <label>Password baru (min. 4 karakter)</label><input id="pw1" type="password">
+    <label>Password lama</label><div class="pw"><input id="pw0" type="password"><button type="button" tabindex="-1" aria-label="Lihat password" onclick="eye(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="sl" x1="3" y1="3" x2="21" y2="21"/></svg></button></div>
+    <label>Password baru (min. 4 karakter)</label><div class="pw"><input id="pw1" type="password"><button type="button" tabindex="-1" aria-label="Lihat password" onclick="eye(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="sl" x1="3" y1="3" x2="21" y2="21"/></svg></button></div>
     <div class="err" id="pwerr"></div>
     <div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closePw()">Batal</button>
     <button class="btn" style="flex:1" onclick="savePw()">Simpan</button></div>
@@ -130,6 +139,9 @@ const run=(fn,...a)=>{
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAdmin=()=>S.user&&S.user.role==='admin';
+ function eye(b){const i=b.previousElementSibling,s=i.type==='password';i.type=s?'text':'password';b.classList.toggle('on',s)}
+function busy(id,on,txt){const b=$(id);if(on){b.dataset.o=b.innerHTML;b.innerHTML='<span class="sp"></span>'+txt;b.disabled=true}else{if(b.dataset.o)b.innerHTML=b.dataset.o;b.disabled=false}}
+function overlay(on,t){$('load').classList.toggle('hide',!on);if(t)$('loadt').textContent=t}
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',2200)}
 function fail(e){const m=e.message||String(e);toast(m,1);if(/Sesi berakhir/.test(m))doLogout()}
 
@@ -137,7 +149,7 @@ $('u').addEventListener('keydown',e=>e.key==='Enter'&&$('p').focus());
 $('p').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
 
 async function doLogin(){
-  $('lerr').textContent='';$('bLogin').disabled=true;
+  $('lerr').textContent='';busy('bLogin',true,'Masuk…');
   try{
     const r=await run('login',$('u').value,$('p').value);
     if(!r.ok){$('lerr').textContent=r.msg;return}
@@ -151,7 +163,7 @@ async function doLogin(){
       setView('rekap');
     }else{$('menuAdmin').classList.add('hide');setKat('IDOL')}
   }catch(e){$('lerr').textContent=e.message}
-  finally{$('bLogin').disabled=false}
+  finally{busy('bLogin',false)}
 }
 async function doLogout(){
   try{await run('logout',S.token)}catch(e){}
@@ -168,6 +180,7 @@ function setKat(k){
 }
 /* ---- JURI ---- */
 async function loadJuri(){
+  $('form').innerHTML='<div class="empty">Memuat peserta…</div>';
   try{
     const r=await run('getPeserta',S.token,S.kat);
     S.mine=r.mine;S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;
@@ -207,7 +220,7 @@ async function simpan(){
     if(v===''||v<0||v>100){$('a'+i).focus();return toast(`Isi nilai 0-100: ${a[i][0]}`,1)}
     skor.push(Number(v));
   }
-  $('bSave').disabled=true;
+  busy('bSave',true,'Menyimpan…');overlay(true,'Menyimpan nilai…');
   try{
     const r=await run('saveScore',S.token,S.kat,S.cur,skor);
     S.mine[S.cur]=skor;toast(S.cur+' tersimpan ✓ '+r.total.toFixed(2));
@@ -215,7 +228,7 @@ async function simpan(){
     S.cur=S.list.slice(i+1).concat(S.list.slice(0,i)).find(p=>!S.mine[p])||S.cur; // lompat ke peserta berikutnya yang belum dinilai
     drawChips();drawForm(true);window.scrollTo({top:0,behavior:'smooth'});
   }catch(e){fail(e)}
-  finally{$('bSave').disabled=false}
+  finally{busy('bSave',false);overlay(false)}
 }
 
 /* ---- ADMIN ---- */
@@ -269,8 +282,10 @@ async function delP(n){if(!confirm('Hapus "'+n+'"? Nilai yang sudah masuk tetap 
 function openPw(){$('pw0').value='';$('pw1').value='';$('pwerr').textContent='';$('mPw').classList.remove('hide')}
 function closePw(){$('mPw').classList.add('hide')}
 async function savePw(){
+  overlay(true,'Menyimpan…');
   try{await run('ubahPasswordSaya',S.token,$('pw0').value,$('pw1').value);closePw();toast('Password diganti ✓')}
   catch(e){$('pwerr').textContent=e.message}
+  finally{overlay(false)}
 }
 </script>
 </body>
