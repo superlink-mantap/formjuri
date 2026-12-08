@@ -118,7 +118,16 @@ small,.mut{color:var(--mut)}
 <script>
 let S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
 const $=id=>document.getElementById(id);
-const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+// Jika file ini di-hosting di GitHub, isi dengan URL web app Apps Script (berakhiran /exec).
+// Jika dibuka langsung dari Apps Script, biarkan kosong.
+const API_URL='';
+const run=(fn,...a)=>{
+  if(typeof google!=='undefined'&&google.script&&google.script.run)
+    return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+  if(!API_URL)return Promise.reject(new Error('API_URL belum diisi di Index.html'));
+  return fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args:a})})
+    .then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.error);return r.data});
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAdmin=()=>S.user&&S.user.role==='admin';
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',2200)}
