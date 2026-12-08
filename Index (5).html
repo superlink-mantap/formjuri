@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--b:#2563eb;--b2:#1d4ed8;--bl:#eff6ff;--bd:#dbe4f3;--tx:#0f1b3d;--mut:#6b7a99;--ok:#16a34a;--err:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f9ff;color:var(--tx)}
+.hide{display:none!important}
+button,input{font:inherit}
+input{width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);outline:0}
+input:focus{border-color:var(--b);box-shadow:0 0 0 3px #2563eb22}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;color:#fff;background:var(--b)}
+.btn:active{background:var(--b2)}.btn:disabled{opacity:.5}
+.btn.ghost{background:var(--bl);color:var(--b)}.btn.red{background:#fee2e2;color:var(--err)}.btn.sm{padding:8px 12px;font-size:13px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:var(--mut)}
+small,.mut{color:var(--mut)}
+/* login */
+#vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,var(--b) 0 42%,#f6f9ff 42%)}
+.lcard{background:#fff;border-radius:18px;padding:28px 24px;width:100%;max-width:370px;box-shadow:0 12px 40px #1e3a8a26}
+.lcard .lg{font-size:40px;text-align:center}.lcard h1{text-align:center;margin:4px 0 0;font-size:21px}
+.lcard p{text-align:center;margin:2px 0 6px;color:var(--mut);font-size:14px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:8px 0 6px}
+/* app */
+.top{background:var(--b);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top .nm{flex:1;font-weight:700;line-height:1.15}.top .nm small{display:block;color:#dbeafe;font-weight:400;font-size:12px}
+.ic{background:#ffffff26;border:0;color:#fff;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer}
+.main{max-width:640px;margin:0 auto;padding:12px 12px 110px}
+.seg{display:flex;background:#e6eefc;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:9px;font-weight:600;color:var(--mut);cursor:pointer;font-size:14px}
+.seg button.on{background:#fff;color:var(--b);box-shadow:0 1px 4px #1e3a8a22}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px}
+.chip{flex:none;border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--tx)}
+.chip.on{border-color:var(--b);background:var(--b);color:#fff;font-weight:600}
+.chip.done:not(.on){background:#f0fdf4;border-color:#bbf7d0;color:var(--ok)}
+.chip.done::after{content:' ✓'}
+.prog{height:5px;background:#e6eefc;border-radius:9px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:var(--b);transition:.3s}
+.asp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #edf2fb}.asp:first-of-type{border-top:0}
+.asp .t{flex:1;min-width:0}.asp .t b{font-size:15px}.asp .t em{font-style:normal;font-size:11px;font-weight:700;color:var(--b);background:var(--bl);border-radius:6px;padding:1px 6px;margin-left:4px}
+.asp .t small{display:block;font-size:11.5px;line-height:1.3;margin-top:2px}
+.asp input{width:84px;text-align:center;font-size:20px;font-weight:700;padding:9px 4px;color:var(--b)}
+.asp input.bad{border-color:var(--err);color:var(--err)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px 14px}
+.bar>div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.tot{flex:1;line-height:1.1}.tot small{font-size:11.5px}.tot b{display:block;font-size:30px;color:var(--b)}
+.bar .btn{padding:14px 22px;font-size:15px}
+/* admin */
+.rk{display:flex;gap:11px;align-items:center;padding:11px 0;border-top:1px solid #edf2fb}.rk:first-of-type{border-top:0}
+.rn{width:34px;height:34px;border-radius:10px;background:var(--bl);color:var(--b);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.rk:nth-of-type(1) .rn{background:var(--b);color:#fff}
+.rk .in{flex:1;min-width:0}.rk .in b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jc{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}.jc span{font-size:11px;background:#f1f5fd;border-radius:6px;padding:1px 6px;color:var(--mut)}
+.rk .sc{font-size:21px;font-weight:700;color:var(--b)}
+.row{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #edf2fb}.row.f{border:0}
+.row .in{flex:1;min-width:0}.row small{display:block}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--bl);color:var(--b)}
+.mod{position:fixed;inset:0;background:#0b1530aa;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.mbox{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px}.mbox h3{margin:0}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-80px);background:var(--tx);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;transition:.25s;max-width:90%}
+#toast.show{transform:translateX(-50%) translateY(0)}#toast.bad{background:var(--err)}
+.empty{text-align:center;color:var(--mut);padding:16px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="vLogin">
+  <div class="lcard">
+    <div class="lg">🎤</div><h1>Penilaian Juri</h1><p>Masuk untuk mulai menilai</p>
+    <label>Username</label><input id="u" autocapitalize="none" autocomplete="username" placeholder="juri1">
+    <label>Password</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••">
+    <div class="err" id="lerr"></div>
+    <button class="btn" id="bLogin" style="width:100%;padding:13px" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+
+<div id="vApp" class="hide">
+  <div class="top">
+    <div class="nm"><span id="who"></span><small id="role"></small></div>
+    <button class="ic" onclick="openPw()">🔑</button>
+    <button class="ic" onclick="doLogout()">Keluar</button>
+  </div>
+  <div class="main">
+    <div class="seg hide" id="menuAdmin"></div>
+    <div class="seg" id="segKat">
+      <button id="tIDOL" onclick="setKat('IDOL')">🎤 Idol</button>
+      <button id="tSUPPORTER" onclick="setKat('SUPPORTER')">📣 Supporter</button>
+    </div>
+    <div id="vJuri">
+      <div class="card"><div class="chips" id="chips"></div><div class="prog"><i id="pg"></i></div><small id="pgt"></small></div>
+      <div class="card" id="form"></div>
+    </div>
+    <div id="vRekap" class="card hide"></div>
+    <div id="vUsers" class="card hide"></div>
+    <div id="vPeserta" class="card hide"></div>
+  </div>
+  <div class="bar" id="bar"><div>
+    <div class="tot"><small>Nilai akhir (maks 100)</small><b id="tot">0.00</b></div>
+    <button class="btn" id="bSave" onclick="simpan()">Simpan ▸</button>
+  </div></div>
+</div>
+
+<div class="mod hide" id="mPw" onclick="if(event.target===this)closePw()">
+  <div class="mbox">
+    <h3>Ganti Password</h3>
+    <label>Password lama</label><input id="pw0" type="password">
+    <label>Password baru (min. 4 karakter)</label><input id="pw1" type="password">
+    <div class="err" id="pwerr"></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closePw()">Batal</button>
+    <button class="btn" style="flex:1" onclick="savePw()">Simpan</button></div>
+  </div>
+</div>
+
+<script>
+let S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
+const $=id=>document.getElementById(id);
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAdmin=()=>S.user&&S.user.role==='admin';
+let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',2200)}
+function fail(e){const m=e.message||String(e);toast(m,1);if(/Sesi berakhir/.test(m))doLogout()}
+
+$('u').addEventListener('keydown',e=>e.key==='Enter'&&$('p').focus());
+$('p').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
+
+async function doLogin(){
+  $('lerr').textContent='';$('bLogin').disabled=true;
+  try{
+    const r=await run('login',$('u').value,$('p').value);
+    if(!r.ok){$('lerr').textContent=r.msg;return}
+    S.token=r.token;S.user=r.user;S.kr=r.kriteria;$('p').value='';
+    $('vLogin').classList.add('hide');$('vApp').classList.remove('hide');
+    $('who').textContent=r.user.nama;$('role').textContent=isAdmin()?'Admin / Panitia':'Juri';
+    if(isAdmin()){
+      $('menuAdmin').classList.remove('hide');
+      $('menuAdmin').innerHTML=[['rekap','🏆 Rekap'],['users','👥 Pengguna'],['peserta','🎭 Peserta']].map(x=>`<button id="m_${x[0]}" onclick="setView('${x[0]}')">${x[1]}</button>`).join('');
+      $('vJuri').classList.add('hide');$('bar').classList.add('hide');
+      setView('rekap');
+    }else{$('menuAdmin').classList.add('hide');setKat('IDOL')}
+  }catch(e){$('lerr').textContent=e.message}
+  finally{$('bLogin').disabled=false}
+}
+async function doLogout(){
+  try{await run('logout',S.token)}catch(e){}
+  S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'rekap'};
+  ['vRekap','vUsers','vPeserta'].forEach(x=>$(x).classList.add('hide'));
+  $('vJuri').classList.remove('hide');$('bar').classList.remove('hide');
+  $('vApp').classList.add('hide');$('vLogin').classList.remove('hide');
+}
+
+/* ---- kategori ---- */
+function setKat(k){
+  S.kat=k;['IDOL','SUPPORTER'].forEach(x=>$('t'+x).classList.toggle('on',x===k));
+  if(isAdmin()) return loadAdmin(); else loadJuri();
+}
+/* ---- JURI ---- */
+async function loadJuri(){
+  try{
+    const r=await run('getPeserta',S.token,S.kat);
+    S.mine=r.mine;S.list=r.peserta;S.cur=S.list.find(p=>!S.mine[p])||S.list[0]||null;
+    drawChips();drawForm(true);
+  }catch(e){fail(e)}
+}
+function drawChips(){
+  $('chips').innerHTML=S.list.length?S.list.map(p=>`<button class="chip ${p===S.cur?'on':''} ${S.mine[p]?'done':''}" data-p="${esc(p)}">${esc(p)}</button>`).join(''):'<div class="empty">Belum ada peserta</div>';
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.cur=b.dataset.p;drawChips();drawForm(true)});
+  const n=S.list.filter(p=>S.mine[p]).length;
+  $('pg').style.width=(S.list.length?n/S.list.length*100:0)+'%';$('pgt').textContent=n+' dari '+S.list.length+' peserta sudah dinilai';
+}
+function drawForm(focus){
+  const a=S.kr[S.kat].aspek,old=S.mine[S.cur];
+  if(!S.cur){$('form').innerHTML='<div class="empty">Pilih peserta</div>';hit();return}
+  $('form').innerHTML=`<div class="hd"><b style="font-size:17px">${esc(S.cur)}</b>${old?'<span class="tag" style="background:#dcfce7;color:var(--ok)">Sudah dinilai</span>':''}</div>`+
+  a.map((x,i)=>`<div class="asp"><div class="t"><b>${x[0]}</b><em>${x[1]}%</em><small>${x[2]}</small></div>
+  <input id="a${i}" type="number" inputmode="decimal" min="0" max="100" step="any" enterkeyhint="${i===a.length-1?'done':'next'}" placeholder="0-100" value="${old?old[i]:''}"></div>`).join('');
+  a.forEach((x,i)=>{
+    const el=$('a'+i);
+    el.addEventListener('input',()=>{el.classList.toggle('bad',el.value!==''&&(el.value<0||el.value>100));hit()});
+    el.addEventListener('focus',()=>el.select());
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i<a.length-1?$('a'+(i+1)).focus():simpan()}});
+  });
+  hit();if(focus&&!isAdmin())setTimeout(()=>$('a0')&&$('a0').focus(),50);
+}
+function hit(){
+  const a=S.kr[S.kat].aspek;let t=0;
+  a.forEach((x,i)=>{const e=$('a'+i);if(e)t+=(parseFloat(e.value)||0)*x[1]/100});
+  $('tot').textContent=(Math.round(t*100)/100).toFixed(2);
+}
+async function simpan(){
+  const a=S.kr[S.kat].aspek,skor=[];
+  if(!S.cur)return;
+  for(let i=0;i<a.length;i++){
+    const v=$('a'+i).value;
+    if(v===''||v<0||v>100){$('a'+i).focus();return toast(`Isi nilai 0-100: ${a[i][0]}`,1)}
+    skor.push(Number(v));
+  }
+  $('bSave').disabled=true;
+  try{
+    const r=await run('saveScore',S.token,S.kat,S.cur,skor);
+    S.mine[S.cur]=skor;toast(S.cur+' tersimpan ✓ '+r.total.toFixed(2));
+    const i=S.list.indexOf(S.cur);
+    S.cur=S.list.slice(i+1).concat(S.list.slice(0,i)).find(p=>!S.mine[p])||S.cur; // lompat ke peserta berikutnya yang belum dinilai
+    drawChips();drawForm(true);window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){fail(e)}
+  finally{$('bSave').disabled=false}
+}
+
+/* ---- ADMIN ---- */
+function setView(v){
+  S.view=v;
+  ['rekap','users','peserta'].forEach(x=>{$('m_'+x).classList.toggle('on',x===v);$('v'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hide',x!==v)});
+  $('segKat').classList.toggle('hide',v==='users');
+  $('tIDOL').classList.toggle('on',S.kat==='IDOL');$('tSUPPORTER').classList.toggle('on',S.kat==='SUPPORTER');
+  loadAdmin();
+}
+function loadAdmin(){S.view==='rekap'?loadRekap():S.view==='users'?loadUsers():loadPeserta()}
+async function loadRekap(){
+  const box=$('vRekap');box.innerHTML='<div class="empty">Memuat…</div>';
+  try{
+    const r=await run('getRekap',S.token,S.kat),k=S.kr[S.kat];
+    box.innerHTML=`<div class="hd"><b style="font-size:17px">Peringkat ${k.nama}</b><button class="btn ghost sm" onclick="loadRekap()">↻</button></div>
+    <small>Rata-rata nilai semua juri. Seri: ${k.tieBreak.map(i=>k.aspek[i][0]).join(' → ')}</small><div style="margin-top:6px">`+
+    (r.hasil.length?r.hasil.map(h=>`<div class="rk"><div class="rn">${h.rank}</div><div class="in"><b>${esc(h.nama)}</b>
+    <div class="jc">${r.juriList.map(j=>`<span>${esc(j)}: ${h.juri[j]!==undefined?h.juri[j].toFixed(2):'–'}</span>`).join('')}</div></div>
+    <div class="sc">${h.rata.toFixed(2)}</div></div>`).join(''):'<div class="empty">Belum ada peserta</div>')+'</div>';
+  }catch(e){fail(e)}
+}
+async function loadUsers(){
+  const box=$('vUsers');box.innerHTML='<div class="empty">Memuat…</div>';
+  try{
+    const us=await run('getUsers',S.token);
+    box.innerHTML='<b style="font-size:17px">Pengguna</b><br><small>Ubah password di sini, atau langsung di sheet Users.</small><div style="margin-top:6px">'+
+    us.map(u=>`<div class="row"><div class="in"><b>${esc(u.nama)}</b><small>${esc(u.username)} · <span class="tag">${esc(u.role)}</span></small></div>
+    <input id="np_${esc(u.username)}" placeholder="Password baru" style="width:140px">
+    <button class="btn sm" data-u="${esc(u.username)}" onclick="setPw(this.dataset.u)">Ubah</button></div>`).join('')+'</div>';
+  }catch(e){fail(e)}
+}
+async function setPw(u){
+  try{await run('setPassword',S.token,u,$('np_'+u).value);$('np_'+u).value='';toast('Password '+u+' diubah ✓')}catch(e){fail(e)}
+}
+async function loadPeserta(){
+  const box=$('vPeserta');box.innerHTML='<div class="empty">Memuat…</div>';
+  try{
+    const all=(await run('getPesertaAdmin',S.token)).filter(p=>p.kategori===S.kat);
+    box.innerHTML=`<b style="font-size:17px">Peserta ${S.kr[S.kat].nama}</b>
+    <div class="row f" style="margin-top:6px"><input id="newP" placeholder="Nama peserta baru"><button class="btn sm" onclick="addP()">Tambah</button></div>`+
+    (all.length?all.map(p=>`<div class="row"><div class="in"><b>${esc(p.nama)}</b></div><button class="btn red sm" data-n="${esc(p.nama)}" onclick="delP(this.dataset.n)">Hapus</button></div>`).join(''):'<div class="empty">Belum ada peserta</div>');
+    $('newP').addEventListener('keydown',e=>e.key==='Enter'&&addP());
+  }catch(e){fail(e)}
+}
+async function addP(){try{await run('addPeserta',S.token,S.kat,$('newP').value);toast('Ditambahkan ✓');loadPeserta()}catch(e){fail(e)}}
+async function delP(n){if(!confirm('Hapus "'+n+'"? Nilai yang sudah masuk tetap ada di sheet Nilai.'))return;
+  try{await run('delPeserta',S.token,S.kat,n);toast('Dihapus');loadPeserta()}catch(e){fail(e)}}
+
+/* ---- password saya ---- */
+function openPw(){$('pw0').value='';$('pw1').value='';$('pwerr').textContent='';$('mPw').classList.remove('hide')}
+function closePw(){$('mPw').classList.add('hide')}
+async function savePw(){
+  try{await run('ubahPasswordSaya',S.token,$('pw0').value,$('pw1').value);closePw();toast('Password diganti ✓')}
+  catch(e){$('pwerr').textContent=e.message}
+}
+</script>
+</body>
+</html>
