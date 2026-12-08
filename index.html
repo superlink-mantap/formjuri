@@ -131,7 +131,7 @@ let S={token:null,user:null,kr:null,kat:'IDOL',mine:{},list:[],cur:null,view:'re
 const $=id=>document.getElementById(id);
 // Jika file ini di-hosting di GitHub, isi dengan URL web app Apps Script (berakhiran /exec).
 // Jika dibuka langsung dari Apps Script, biarkan kosong.
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbzWwJarGOlsbGrOlZlYfHfbNWdUwrZVxwVN7chtkYZIdh6nlU_W50ASBHxBJruMU8fv/exec';
 const run=(fn,...a)=>{
   if(typeof google!=='undefined'&&google.script&&google.script.run)
     return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
